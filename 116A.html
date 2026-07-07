@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atividade 2 - Código de Posição Sorteado</title>
+  <style>
+    /* Estilos Gerais - Layout Claro e Clean */
+    body {
+      background-color: #f4f6f9;
+      color: #2b2d42;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      color: #d90429;
+      margin-bottom: 5px;
+      font-size: 26px;
+      text-transform: uppercase;
+    }
+
+    .subtitulo {
+      color: #0077b6;
+      margin-top: 0;
+      margin-bottom: 25px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      margin-bottom: 80px;
+    }
+
+    /* ── GRADE DE COORDENADAS ── */
+    .grid-wrap {
+      background: #ffffff;
+      border: 1.5px solid #d8e2dc;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .grid-titulo {
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: #f77f00;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .mapa-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 320px;
+      margin: 0 auto;
+    }
+
+    .celula {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 55px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #2b2d42;
+    }
+
+    .celula.topo, .celula.lateral {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+    }
+    .celula.lateral { color: #0077b6; }
+
+    /* ── SEÇÃO DE INPUTS ── */
+    .desafio-wrap {
+      background: #ffffff;
+      border: 1.5px solid #0077b6;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .inputs-container {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .bloco-letras {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coord-tag {
+      background: transparent;
+      border: 1px dashed #0077b6;
+      color: #0077b6;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .input-letra {
+      width: 45px;
+      height: 45px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      text-transform: uppercase;
+      border-radius: 8px;
+      border: 2px solid #6c757d;
+      background: #ffffff;
+      color: #2b2d42;
+    }
+
+    .input-letra:disabled {
+      background: #e8f5e9;
+      border-color: #2e7d32;
+      color: #2e7d32;
+    }
+
+    .btn-verificar {
+      background: #d90429;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-verificar:hover { background: #b3001e; }
+
+    /* ── SEÇÃO DESENHOS (Fase 2) ── */
+    .desenhos-wrap {
+      background: #ffffff;
+      border: 1.5px solid #f77f00;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      display: none; 
+    }
+
+    .opcoes-desenhos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 15px;
+      max-width: 300px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .btn-desenho {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 15px;
+      font-size: 35px;
+      cursor: pointer;
+      transition: transform 0.2s, background-color 0.2s;
+      border: 2px solid #ccc;
+    }
+    .btn-desenho:hover { transform: scale(1.05); background-color: #f8f9fa; }
+
+    .btn-desenho:nth-child(1) { border-color: #d90429; }
+    .btn-desenho:nth-child(2) { border-color: #2e7d32; }
+    .btn-desenho:nth-child(3) { border-color: #f77f00; }
+    .btn-desenho:nth-child(4) { border-color: #0077b6; }
+
+    /* ── BOTÃO JOGAR NOVAMENTE ── */
+    .btn-jogar-novamente {
+      background: #0077b6;
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 10px auto 0 auto;
+      display: none; /* Inicia escondido e aparece no fim */
+      box-shadow: 0 4px 10px rgba(0, 119, 182, 0.3);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-jogar-novamente:hover {
+      background: #005f92;
+      transform: scale(1.05);
+    }
+
+    /* ── ALERTAS COLORIDOS CUSTOMIZADOS (MODAL) ── */
+    .modal-alerta {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      display: none; 
+    }
+
+    .modal-conteudo {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      animation: popup 0.3s ease-out;
+    }
+
+    .modal-sucesso { border: 4px solid #2e7d32; color: #2e7d32; }
+    .modal-erro { border: 4px solid #d90429; color: #d90429; }
+
+    .modal-conteudo h2 { margin-top: 0; font-size: 26px; text-transform: uppercase; }
+    .modal-conteudo p { font-size: 18px; color: #2b2d42; line-height: 1.5; }
+    
+    .btn-fechar-modal {
+      background: #2b2d42;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    .btn-fechar-modal:hover { background: #1d1f30; }
+
+    /* ── RODAPÉ ── */
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; width: 100%;
+      background: #ffffff;
+      border-top: 1px solid #e9ecef;
+      text-align: center;
+      padding: 12px 0;
+      font-size: 13px;
+      color: #6c757d;
+      font-weight: 500;
+    }
+    footer strong { color: #0077b6; }
+
+    @keyframes popup {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎨 CÓDIGO DE POSIÇÃO!</h1>
+  <div class="subtitulo">📍 ENCONTRE AS LETRAS NO MAPA USANDO AS COORDENADAS!</div>
+
+  <div class="game-container">
+
+    <div class="grid-wrap">
+        <div class="mapa-grid">
+        <div class="celula topo"></div>
+        <div class="celula topo">🍎</div>
+        <div class="celula topo">🌟</div>
+        <div class="celula topo">🎈</div>
+
+        <div class="celula lateral">1</div>
+        <div class="celula">A</div>
+        <div class="celula">O</div>
+        <div class="celula">M</div>
+
+        <div class="celula lateral">2</div>
+        <div class="celula">G</div>
+        <div class="celula">T</div>
+        <div class="celula">L</div>
+
+        <div class="celula lateral">3</div>
+        <div class="celula">B</div>
+        <div class="celula">I</div>
+        <div class="celula">R</div>
+      </div>
+    </div>
+
+    <div class="desafio-wrap">
+      <div style="font-weight: bold; color: #495057;">🔍 DIGITE A LETRA DE CADA COORDENADA:</div>
+      <div class="inputs-container" id="container-tags-inputs">
+         </div>
+      <button class="btn-verificar" id="btn-validar-palavra" onclick="validarPalavra()">Verificar Palavra</button>
+    </div>
+
+    <div class="desenhos-wrap" id="secao-desenhos">
+      <div id="texto-comando-desenho" style="font-weight: bold; color: #495057;"></div>
+      <div class="opcoes-desenhos" id="container-botoes-desenhos">
+         </div>
+    </div>
+
+    <button class="btn-jogar-novamente" id="btn-restart" onclick="reiniciarJogo()">🔄 JOGAR NOVAMENTE</button>
+
+  </div>
+
+  <div id="meuAlerta" class="modal-alerta">
+    <div id="conteudoAlerta" class="modal-conteudo">
+      <h2 id="tituloAlerta">Título</h2>
+      <p id="textoAlerta">Mensagem</p>
+      <button class="btn-fechar-modal" onclick="fecharAlerta()">OK</button>
+    </div>
+  </div>
+
+  <footer>
+    Profª Adriana Bett Terebinto | <strong>EF01CO05 — Codificar</strong>
+  </footer>
+
+  <script>
+    let nota = 10;
+    let desafioAtual = {};
+
+    const listaDesafios = [
+      {
+        palavra: "MATA",
+        coordenadas: ["(1,🎈)", "(1,🍎)", "(2,🌟)", "(1,🍎)"],
+        desenhoCorreto: "🌳",
+        opcoesDesenhos: ["🏜️", "🌳", "🌊", "🏙️"]
+      },
+      {
+        palavra: "GATO",
+        coordenadas: ["(2,🍎)", "(1,🍎)", "(2,🌟)", "(1,🌟)"],
+        desenhoCorreto: "🐱",
+        opcoesDesenhos: ["🐶", "🐱", "🦁", "🐵"]
+      },
+      {
+        palavra: "RATO",
+        coordenadas: ["(3,🎈)", "(1,🍎)", "(2,🌟)", "(1,🌟)"],
+        desenhoCorreto: "🐭",
+        opcoesDesenhos: ["🦊", "🐰", "🐻", "🐭"]
+      }
+    ];
+
+    function iniciarJogoSorteado() {
+      const indiceSorteado = Math.floor(Math.random() * listaDesafios.length);
+      desafioAtual = listaDesafios[indiceSorteado];
+
+      const containerInputs = document.getElementById('container-tags-inputs');
+      containerInputs.innerHTML = ""; 
+
+      desafioAtual.coordenadas.forEach((coord, i) => {
+        containerInputs.innerHTML += `
+          <div class="bloco-letras">
+            <span class="coord-tag">${coord}</span>
+            <input type="text" id="letra${i}" class="input-letra" maxlength="1">
+          </div>
+        `;
+      });
+    }
+
+    function mostrarAlertaPersonalizado(tipo, titulo, message) {
+      const modal = document.getElementById('meuAlerta');
+      const conteudo = document.getElementById('conteudoAlerta');
+      conteudo.className = "modal-conteudo " + (tipo === 'sucesso' ? 'modal-sucesso' : 'modal-erro');
+      document.getElementById('tituloAlerta').innerText = titulo;
+      document.getElementById('textoAlerta').innerHTML = message;
+      modal.style.display = 'flex';
+    }
+
+    function fecharAlerta() {
+      document.getElementById('meuAlerta').style.display = 'none';
+    }
+
+    function validarPalavra() {
+      let erros = 0;
+      const letrasResposta = desafioAtual.palavra.split("");
+
+      for(let i=0; i<4; i++) {
+        let input = document.getElementById(`letra${i}`);
+        let valor = input.value.toUpperCase().trim();
+        
+        if(valor === letrasResposta[i]) {
+          input.disabled = true; 
+        } else {
+          erros++;
+          input.value = ""; 
+        }
+      }
+
+      if(erros === 0) {
+        document.getElementById('btn-validar-palavra').style.display = 'none';
+        
+        const containerDesenhos = document.getElementById('container-botoes-desenhos');
+        containerDesenhos.innerHTML = "";
+        desafioAtual.opcoesDesenhos.forEach(figura => {
+          containerDesenhos.innerHTML += `
+            <button class="btn-desenho" onclick="verificarDesenho('${figura}')">${figura}</button>
+          `;
+        });
+
+        document.getElementById('secao-desenhos').style.display = 'block';
+        document.getElementById('texto-comando-desenho').innerHTML = `✨ PARABÉNS! VOCÊ ACHOU A PALAVRA <strong>${desafioAtual.palavra}</strong>!<br><br> AGORA, CLIQUE NO DESENHO CORRETO:`;
+      } else {
+        if (nota > 0) nota--;
+        mostrarAlertaPersonalizado('erro', '❌ Tente de novo!', 'Alguma letrinha ficou incorreta.<br>O quadrinho foi limpo para você tentar outra vez!');
+      }
+    }
+
+    function verificarDesenho(desenhoClicado) {
+      if(desenhoClicado === desafioAtual.desenhoCorreto) {
+        mostrarAlertaPersonalizado('sucesso', '🎉 PARABÉNS!', `Você terminou a atividade com sucesso!<br><br>📝 <strong>NOTA FINAL: ${nota} / 10</strong>`);
+        
+        let botoes = document.querySelectorAll('.btn-desenho');
+        botoes.forEach(b => b.disabled = true);
+
+        // Mostra o botão Jogar Novamente
+        document.getElementById('btn-restart').style.display = 'block';
+      } else {
+        if (nota > 0) nota--;
+        mostrarAlertaPersonalizado('erro', '❌ Desenho Incorreto!', `Procure a figura que representa a palavra <strong>${desafioAtual.palavra}</strong>.`);
+      }
+    }
+
+    // Função que reseta todos os estados do jogo para uma nova partida
+    function reiniciarJogo() {
+      nota = 10; // Reseta nota
+      document.getElementById('btn-restart').style.display = 'none'; // Esconde o botão de reset
+      document.getElementById('secao-desenhos').style.display = 'none'; // Esconde a fase 2
+      document.getElementById('btn-validar-palavra').style.display = 'inline-block'; // Devolve o botão de verificar
+      iniciarJogoSorteado(); // Sorteia novo desafio e reconstrói a tela
+    }
+
+    window.onload = iniciarJogoSorteado;
+  </script>
+
+</body>
+</html>
